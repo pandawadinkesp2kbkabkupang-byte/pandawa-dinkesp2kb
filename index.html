@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANDAWA-DINKESP2KB | Portal Satu Data Kepegawaian Kab. Kupang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="assets/logo-pandawa.png">
+  <style>
+    .hero-bg { background: linear-gradient(135deg, rgba(6,78,59,.94), rgba(15,118,110,.9)), url('assets/gedung-kupang.png') center/cover no-repeat; }
+    .nav-active { background: #0d9488; color: #fff; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <div id="landing-view" class="min-h-screen flex flex-col">
+    <div class="bg-teal-950 text-teal-100 text-xs py-2 px-6 flex justify-between">
+      <span>📍 Jl. Timor Raya Km. 36, Naibonat, Kabupaten Kupang – NTT</span>
+      <span class="text-amber-300 font-bold">Sistem Terproteksi • Cloudflare & CAPTCHA Ready</span>
+    </div>
+    <header class="bg-white border-b px-6 py-3.5 flex justify-between items-center shadow-sm">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-instansi.png" onerror="this.style.display='none'" class="h-12" />
+        <div class="border-l pl-3">
+          <p class="text-[11px] font-bold text-teal-800 uppercase">Dinas Kesehatan, Pengendalian Penduduk<br/>dan Keluarga Berencana Kabupaten Kupang</p>
+          <div class="flex items-center gap-2 mt-1"><img src="assets/logo-pandawa.png" onerror="this.style.display='none'" class="h-5" /><span class="font-extrabold text-sm">PANDAWA-DINKESP2KB</span></div>
+        </div>
+      </div>
+      <button onclick="enterWorkspace()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow cursor-pointer">Masuk Ruang Kerja →</button>
+    </header>
+    <section class="hero-bg text-white py-16 px-6 flex-1 flex items-center">
+      <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-semibold">✚ SATU DATA KEPEGAWAIAN & RENBUT SDMK</span>
+          <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">Platform Layanan <span class="text-amber-300 italic">Kepegawaian Terpadu</span></h1>
+          <p class="text-sm text-teal-100 leading-relaxed">Sinkronisasi data kepegawaian Sub Bag. UP, Sub Bag. Keuangan, 10 Klaster Dinkes/Labkesda, dan 26 UPTD Puskesmas Kabupaten Kupang.</p>
+          <button onclick="enterWorkspace()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl shadow-lg text-sm cursor-pointer">Login ke Sistem Terproteksi →</button>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/10 border border-white/20 p-4 rounded-xl"><b class="text-amber-300 block mb-1">1. UP ↔ Keuangan</b>SK KGB & Gaji Baru otomatis terkirim ke Keuangan.</div>
+          <div class="bg-white/10 border border-white/20 p-4 rounded-xl"><b class="text-amber-300 block mb-1">2. Radar PNS & PPPK</b>Deteksi otomatis KGB 2-tahunan, Kontrak PPPK & Tubel.</div>
+          <div class="bg-white/10 border border-white/20 p-4 rounded-xl"><b class="text-amber-300 block mb-1">3. Arsip SK Digital</b>Upload PDF & Foto Kamera dengan kompresi otomatis.</div>
+          <div class="bg-white/10 border border-white/20 p-4 rounded-xl"><b class="text-amber-300 block mb-1">4. Peta Jabatan & ABK</b>Kalkulator selisih ABK 2026 & ekspor CSV resmi.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-100">
+    <aside class="bg-teal-950 text-white w-full lg:w-64 flex-shrink-0 flex flex-col justify-between">
+      <div>
+        <div class="p-4 border-b border-teal-900"><span class="text-[10px] text-amber-300 font-bold">SATU DATA</span><h1 class="font-extrabold text-sm">PANDAWA-DINKESP2KB</h1></div>
+        <nav class="p-2.5 space-y-1 text-xs font-semibold">
+          <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">📊 Dashboard & Radar</button>
+          <button onclick="switchTab('pegawai')" id="btn-pegawai" class="nav-btn text-teal-100 hover:bg-teal-900 w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">👥 Master Pegawai & SK</button>
+          <button onclick="switchTab('keuangan')" id="btn-keuangan" class="nav-btn text-teal-100 hover:bg-teal-900 w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">💰 Sinkronisasi Keuangan</button>
+          <button onclick="switchTab('petajabatan')" id="btn-petajabatan" class="nav-btn text-teal-100 hover:bg-teal-900 w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">🗺️ Peta Jabatan & Renbut</button>
+          <button onclick="switchTab('template')" id="btn-template" class="nav-btn text-teal-100 hover:bg-teal-900 w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">📑 Ekspor & Backup</button>
+          <button onclick="switchTab('pengaturan')" id="btn-pengaturan" class="nav-btn text-amber-200 hover:bg-teal-900 w-full text-left px-3.5 py-3 rounded-xl cursor-pointer">⚙️ Pengaturan & Super Admin</button>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-teal-900 text-xs">
+        <div id="sidebar-user-info"><p class="font-bold">Admin Kepegawaian</p></div>
+        <button onclick="exitWorkspace()" class="mt-2 w-full bg-white/10 py-2 rounded-lg font-bold cursor-pointer">← Halaman Depan</button>
+      </div>
+    </aside>
+    <main class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
+        <div><h2 class="font-extrabold text-base">Ruang Kerja Satu Data PANDAWA-DINKESP2KB</h2><p class="text-xs text-slate-500">Kabupaten Kupang</p></div>
+        <div class="flex items-center gap-2.5">
+          <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold">📅 Cut-Off: <input type="date" id="cutoff-date" value="2026-12-31" onchange="PANDAWA_APP.renderAll()" class="bg-white border rounded px-2 py-0.5" /></div>
+          <button data-write-action="true" onclick="PANDAWA_APP.openNewPegawai()" class="bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">+ Tambah Pegawai / SK</button>
+        </div>
+      </header>
+      <div class="p-5 space-y-5 flex-1">
+        <section id="tab-dashboard" class="space-y-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-xl border"><p class="text-[11px] font-bold text-slate-500">TOTAL PEGAWAI</p><p id="stat-total" class="text-2xl font-extrabold mt-1">0</p></div>
+            <div class="bg-red-50 p-4 rounded-xl border border-red-200"><p class="text-[11px] font-bold text-red-700">WAJIB KGB (≤90 HR)</p><p id="stat-kgb" class="text-2xl font-extrabold text-red-600 mt-1">0</p></div>
+            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200"><p class="text-[11px] font-bold text-amber-800">KONTRAK / TUBEL</p><p id="stat-kontrak" class="text-lg font-extrabold text-amber-700 mt-2">0</p></div>
+            <div class="bg-teal-50 p-4 rounded-xl border border-teal-200"><p class="text-[11px] font-bold text-teal-800">SELISIH ABK 2026</p><p id="stat-abk" class="text-2xl font-extrabold text-teal-700 mt-1">0</p></div>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto">
+            <div class="p-4 border-b font-bold text-sm">🚨 Radar Peringatan Dini KGB & Kontrak PPPK</div>
+            <table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Nama & NIP</th><th class="px-4 py-2.5">Unit</th><th class="px-4 py-2.5">Jatuh Tempo</th><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5">Aksi</th></tr></thead><tbody id="radar-table-body" class="divide-y"></tbody></table>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto">
+            <div class="p-4 border-b font-bold text-sm">🏢 Rekapitulasi Sebaran Pegawai Aktif per Unit Kerja (Dinkes, Labkesda & Puskesmas)</div>
+            <table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Unit Penempatan</th><th class="px-4 py-2.5 text-center">PNS</th><th class="px-4 py-2.5 text-center">PPPK</th><th class="px-4 py-2.5 text-center">Non-ASN</th><th class="px-4 py-2.5 text-center">Status SPPT</th><th class="px-4 py-2.5 text-center">Total Aktif</th></tr></thead><tbody id="rekap-unit-body" class="divide-y"></tbody></table>
+          </div>
+        </section>
+        <section id="tab-pegawai" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border flex flex-wrap gap-3 justify-between">
+            <div class="flex flex-wrap gap-2"><select id="filter-unit" onchange="PANDAWA_APP.renderPegawaiTable()" class="text-xs border rounded-lg px-3 py-2 max-w-xs"></select><input type="text" id="search-pegawai" onkeyup="PANDAWA_APP.renderPegawaiTable()" placeholder="Cari Nama / NIP..." class="text-xs border rounded-lg px-3 py-2 w-56" /></div>
+            <button onclick="PANDAWA_APP.openNewPegawai()" class="bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-lg">+ Input Pegawai</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Nama & Status</th><th class="px-4 py-2.5">Unit & Pustu</th><th class="px-4 py-2.5">Jabatan</th><th class="px-4 py-2.5">Gol & TMT KGB</th><th class="px-4 py-2.5">Arsip SK</th><th class="px-4 py-2.5">Aksi</th></tr></thead><tbody id="pegawai-table-body" class="divide-y"></tbody></table></div>
+        </section>
+        <section id="tab-keuangan" class="hidden space-y-4">
+          <div class="bg-teal-900 text-white p-4 rounded-xl flex justify-between items-center">
+            <div><h3 class="font-bold text-sm">Sinkronisasi Gaji & KGB ➔ Sub Bag. Keuangan</h3><p class="text-xs text-teal-100">Gaji Lama vs Baru & Status KGB (Normal/Ditunda).</p></div>
+            <button onclick="EXPORT_MODULE.exportRekapKeuangan(PANDAWA_APP.state.pegawai)" class="bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">📥 Ekspor Keuangan (.CSV)</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Update</th><th class="px-4 py-2.5">Nama & NIP</th><th class="px-4 py-2.5">Unit</th><th class="px-4 py-2.5">Gol & SK</th><th class="px-4 py-2.5">TMT</th><th class="px-4 py-2.5">Gaji Lama ➔ Baru</th><th class="px-4 py-2.5">Status & Cetak</th></tr></thead><tbody id="keuangan-table-body" class="divide-y"></tbody></table></div>
+        </section>
+        <section id="tab-petajabatan" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border space-y-2.5">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-slate-900">🧠 Rekomendasi Otomatis Tindak Lanjut Renbut & Redistribusi (SPPT)</h3><button onclick="PANDAWA_APP.generateRekomendasiRedistribusi()" class="bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer">Analisis Sekarang</button></div>
+            <div id="redistribusi-box" class="space-y-2 text-xs text-slate-500">Klik tombol <b>Analisis Sekarang</b> untuk mencocokkan Puskesmas/Bidang yang berlebih dengan yang kekurangan pegawai.</div>
+          </div>
+          <form onsubmit="PANDAWA_APP.addStandarABK(event)" class="bg-white p-4 rounded-xl border grid grid-cols-1 md:grid-cols-5 gap-2.5 text-xs items-end">
+            <div><label class="text-[10px] font-bold text-slate-600 block mb-1">1. Unit Kerja</label><select id="abk-inp-unit" class="w-full border rounded-lg px-2.5 py-2"></select></div>
+            <div><label class="text-[10px] font-bold text-slate-600 block mb-1">2. Jabatan ANJAB</label><input type="text" id="abk-inp-jabatan" list="list-jabatan" required placeholder="Pilih Jabatan..." class="w-full border rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600 block mb-1">3. Kebutuhan ABK (K)</label><input type="number" id="abk-inp-kebutuhan" required min="0" placeholder="Contoh: 6" class="w-full border rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[10px] font-bold text-teal-800 block mb-1">4. Rekomendasi Kemenkes</label><input type="number" id="abk-inp-rekom" min="0" value="0" class="w-full border border-teal-300 bg-teal-50/50 rounded-lg px-2.5 py-2 font-bold" /></div>
+            <button type="submit" class="bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg py-2.5 cursor-pointer">Simpan ABK</button>
+          </form>
+          <div class="bg-white p-3.5 rounded-xl border flex flex-wrap justify-between items-center gap-3 text-xs">
+            <div class="flex flex-wrap gap-2">
+              <select id="abk-filter-unit" onchange="PANDAWA_APP.renderAll()" class="border rounded-lg px-3 py-2 max-w-xs font-semibold"></select>
+              <select id="abk-filter-status" onchange="PANDAWA_APP.renderAll()" class="border rounded-lg px-3 py-2 font-semibold">
+                <option value="ALL">Semua Status Formasi</option>
+                <option value="KURANG">Hanya yang Kurang (-)</option>
+                <option value="LEBIH">Hanya yang Berlebih (+)</option>
+                <option value="PENSIUN">Ada Pegawai Akan Pensiun</option>
+              </select>
+            </div>
+            <button onclick="PANDAWA_APP.exportKertasKerjaRenbut()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">📥 Unduh Kertas Kerja Desk Renbut (.CSV)</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Unit Kerja</th><th class="px-4 py-2.5">Jabatan</th><th class="px-4 py-2.5 text-center">Eksisting (B)</th><th class="px-4 py-2.5 text-center">Pensiun ≤1Th</th><th class="px-4 py-2.5 text-center">ABK (K)</th><th class="px-4 py-2.5 text-center">Selisih</th><th class="px-4 py-2.5">Tindak Lanjut Renbut</th><th class="px-4 py-2.5">Aksi</th></tr></thead><tbody id="abk-table-body" class="divide-y"></tbody></table></div>
+        </section>
+        <section id="tab-template" class="hidden grid md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl border space-y-2.5">
+            <h3 class="font-bold text-sm">📥 Ekspor Template Resmi CSV</h3>
+            <button onclick="EXPORT_MODULE.exportFormatDinkes(PANDAWA_APP.state.pegawai)" class="w-full bg-teal-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg text-left">1. Format UPDATE DATA PEGAWAI DINKES (18 Kolom)</button>
+            <div class="flex gap-2"><select id="exp-pusk-unit" class="border rounded-lg px-2 text-xs max-w-[180px]"></select><button onclick="EXPORT_MODULE.exportFormatPuskesmas(PANDAWA_APP.state.pegawai, document.getElementById('exp-pusk-unit').value)" class="flex-1 bg-teal-800 text-white text-xs font-bold py-2.5 px-3 rounded-lg text-left">2. Ekspor Puskesmas (17 Kolom)</button></div>
+            <button onclick="EXPORT_MODULE.exportRekapKeuangan(PANDAWA_APP.state.pegawai)" class="w-full bg-amber-500 text-slate-950 text-xs font-bold py-2.5 px-4 rounded-lg text-left">3. Rekap Gaji Sub Bag. Keuangan</button>
+          </div>
+          <div class="bg-white p-5 rounded-xl border space-y-3">
+            <h3 class="font-bold text-sm">🛡️ Backup & Restore Database (.JSON)</h3>
+            <button onclick="EXPORT_MODULE.backupDatabaseJSON(PANDAWA_APP.state)" class="w-full bg-slate-900 text-white text-xs font-bold py-2.5 px-4 rounded-lg">💾 Unduh Backup (.JSON)</button>
+            <input type="file" accept=".json" onchange="PANDAWA_APP.restoreDatabaseJSON(event)" class="text-xs block" />
+            <div class="pt-3 border-t"><label class="block text-xs font-bold text-teal-800 mb-1">📥 Import Massal Pegawai (Excel .xlsx/.xls / CSV):</label><input type="file" accept=".csv,.xlsx,.xls" onchange="PANDAWA_APP.handleImportCSV(event)" class="text-xs block" /></div><div class="pt-3 border-t"><button onclick="PANDAWA_APP.resetDataSimulasi()" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold py-2.5 px-4 rounded-lg cursor-pointer">🧹 Bersihkan Data Simulasi (Mulai Nol)</button></div>
+          </div>
+          <div class="md:col-span-2 bg-white p-5 rounded-xl border space-y-2">
+            <h3 class="font-bold text-sm">🕵️ Jejak Audit Sistem (Audit Trail Aktivitas Admin UP)</h3>
+            <div id="audit-log-box" class="max-h-40 overflow-y-auto text-[11px] bg-slate-50 p-3 rounded-lg border font-mono space-y-1 text-slate-700">Belum ada aktivitas tercatat.</div>
+          </div>
+        </section>
+        <section id="tab-pengaturan" class="hidden space-y-5">
+          <div class="bg-slate-900 text-white p-5 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+            <div><h3 class="font-extrabold text-base text-amber-300">🛡️ Pusat Kendali Super Admin & Produksi Akun Pengguna</h3><p class="text-xs text-slate-300 mt-1">Buat akun staf baru, atur pembatasan hak akses (Role), dan kelola keamanan sandi sistem.</p></div>
+            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-full">Cloudflare & CAPTCHA Aktif</span>
+          </div>
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white p-5 rounded-xl border space-y-4">
+              <h4 class="font-bold text-sm border-b pb-2">➕ Produksi Akun Pengguna Baru</h4>
+              <form onsubmit="PANDAWA_AUTH.createNewUser(event)" class="space-y-3 text-xs">
+                <div><label class="font-bold block mb-1">Nama Lengkap & Jabatan *</label><input type="text" id="usr-nama" required placeholder="Contoh: Bendahara Gaji / Admin PKM" class="w-full border rounded-lg p-2" /></div>
+                <div><label class="font-bold block mb-1">Username Login *</label><input type="text" id="usr-username" required placeholder="Contoh: keuangan.dinkes" class="w-full border rounded-lg p-2" /></div>
+                <div><label class="font-bold block mb-1">Kata Sandi Awal *</label><input type="text" id="usr-password" required placeholder="Minimal 6 karakter" class="w-full border rounded-lg p-2" /></div>
+                <div><label class="font-bold block mb-1">Hak Akses (Role) *</label>
+                  <select id="usr-role" class="w-full border rounded-lg p-2 bg-white">
+                    <option value="ADMIN_UP">ADMIN_UP (Input Pegawai, SK, KGB & SPPT)</option>
+                    <option value="KEUANGAN">KEUANGAN (Cek Gaji, Cetak Nota & Ekspor)</option>
+                    <option value="PIMPINAN">PIMPINAN (Pantau Dashboard & Peta Jabatan)</option>
+                    <option value="SUPER_ADMIN">SUPER_ADMIN (Kendali Penuh Sistem)</option>
+                  </select>
+                </div>
+                <div><label class="font-bold block mb-1">Unit Kerja</label><input type="text" id="usr-unit" value="Dinkes P2KB Kab. Kupang" class="w-full border rounded-lg p-2" /></div>
+                <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Produksi Akun Sekarang</button>
+              </form>
+              <form onsubmit="PANDAWA_AUTH.changeOwnPassword(event)" class="pt-4 border-t space-y-2.5 text-xs">
+                <h4 class="font-bold text-sm">🔑 Ubah Kata Sandi Super Admin</h4>
+                <input type="password" id="pwd-old" required placeholder="Kata Sandi Lama" class="w-full border rounded-lg p-2" />
+                <input type="password" id="pwd-new" required placeholder="Kata Sandi Baru" class="w-full border rounded-lg p-2" />
+                <button type="submit" class="w-full bg-slate-800 text-white font-bold py-2 rounded-lg cursor-pointer">Simpan Sandi Baru</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-xl border overflow-x-auto">
+              <div class="p-4 border-b font-bold text-sm">👥 Daftar Akun Pengguna Terdaftar</div>
+              <table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Nama & Username</th><th class="px-4 py-2.5">Hak Akses</th><th class="px-4 py-2.5">Unit</th><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5">Aksi</th></tr></thead><tbody id="users-table-body" class="divide-y"></tbody></table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="pegawai-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between border-b pb-2 mb-3"><h3 class="font-bold text-sm">Form Data Pegawai & Upload SK</h3><button onclick="PANDAWA_APP.closePegawaiModal()" class="text-xl font-bold">&times;</button></div>
+      <form id="form-pegawai" onsubmit="PANDAWA_APP.savePegawai(event)" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+        <input type="text" id="inp-nama" required placeholder="Nama Lengkap & Gelar *" class="border rounded-lg p-2" />
+        <input type="text" id="inp-nip" required placeholder="NIP / NI PPPK *" class="border rounded-lg p-2" />
+        <input type="text" id="inp-nik" placeholder="NIK (16 Digit)" class="border rounded-lg p-2" />
+        <div><label class="text-[10px] font-bold">Tgl Lahir</label><input type="date" id="inp-tgl-lahir" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Jenis Kelamin</label><select id="inp-jk" class="w-full border rounded-lg p-2"><option>Laki-Laki</option><option>Perempuan</option></select></div>
+        <div><label class="text-[10px] font-bold">Status Pegawai</label><select id="inp-status-peg" class="w-full border rounded-lg p-2"><option>PNS</option><option>PPPK</option><option>Non-ASN</option></select></div>
+        <input type="text" id="inp-pangkat" placeholder="Pangkat" class="border rounded-lg p-2" />
+        <input type="text" id="inp-gol" list="list-golongan" placeholder="Pilih Golongan/Ruang" class="border rounded-lg p-2" />
+        <input type="text" id="inp-jabatan" list="list-jabatan" required placeholder="Pilih / Ketik Jabatan ANJAB *" class="border rounded-lg p-2" />
+        <select id="inp-pendidikan" class="border rounded-lg p-2"><option>D III</option><option>D IV</option><option>S1</option><option>Profesi</option><option>S2</option><option>SMA/SMK</option></select>
+        <input type="text" id="inp-jurusan" placeholder="Jurusan Pendidikan" class="border rounded-lg p-2" />
+        <div><label class="text-[10px] font-bold">TMT CPNS/PPPK</label><input type="date" id="inp-tmt-awal" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">TMT KGB Terakhir</label><input type="date" id="inp-tmt-kgb" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Status KGB</label><select id="inp-status-kgb" class="w-full border rounded-lg p-2"><option>Normal</option><option>Ditunda</option></select></div>
+        <input type="text" id="inp-nosk" placeholder="Nomor SK Terakhir" class="border rounded-lg p-2" />
+        <input type="number" id="inp-gaji-lama" placeholder="Gaji Lama (Rp)" class="border rounded-lg p-2" />
+        <input type="number" id="inp-gaji-baru" placeholder="Gaji Baru (Rp)" class="border rounded-lg p-2" />
+        <div><label class="text-[10px] font-bold">Kontrak PPPK Habis</label><input type="date" id="inp-kontrak" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Masa Berlaku STR</label><input type="date" id="inp-str" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Usia Pensiun (BUP)</label><select id="inp-bup" class="w-full border rounded-lg p-2"><option value="58">58 Tahun</option><option value="60">60 Tahun (Madya)</option></select></div>
+        <div><label class="text-[10px] font-bold">Kategori</label><select id="inp-kategori" class="w-full border rounded-lg p-2"><option>Dinkes</option><option>Labkesda</option><option>Puskesmas</option></select></div>
+        <div><label class="text-[10px] font-bold">Unit Penempatan</label><select id="inp-unit" class="w-full border rounded-lg p-2"></select></div>
+        <input type="text" id="inp-tempat" placeholder="Tempat Bertugas (Pustu)" class="border rounded-lg p-2" />
+        <div><label class="text-[10px] font-bold">Tubel Mulai</label><input type="date" id="inp-tubel-mulai" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Tubel Selesai</label><input type="date" id="inp-tubel-selesai" class="w-full border rounded-lg p-2" /></div>
+        <div><label class="text-[10px] font-bold">Tanggal SPPT</label><input type="date" id="inp-sppt-tgl" class="w-full border rounded-lg p-2" /></div>
+        <input type="text" id="inp-sppt-asal" list="list-unit-asal" placeholder="Asal Puskesmas/Unit (SPPT)" class="border rounded-lg p-2" />
+        <input type="text" id="inp-ket" placeholder="Keterangan" class="md:col-span-2 border rounded-lg p-2" />
+        <div class="md:col-span-3 bg-teal-50 p-2.5 rounded-lg border"><label class="font-bold block mb-1">📎 Upload SK (PDF / Foto JPG/PNG)</label><input type="file" id="inp-file" accept=".pdf,image/*" /></div>
+        <div class="md:col-span-3 flex justify-end gap-2"><button type="button" onclick="PANDAWA_APP.closePegawaiModal()" class="px-4 py-2 border rounded-lg">Batal</button><button type="submit" class="px-5 py-2 bg-teal-700 text-white font-bold rounded-lg">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="preview-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4"><div class="bg-white rounded-2xl max-w-2xl w-full p-5"><div class="flex justify-between border-b pb-2 mb-3"><h3 id="preview-modal-title" class="font-bold text-sm">Pratinjau SK</h3><button onclick="document.getElementById('preview-modal').classList.add('hidden')" class="text-xl font-bold">&times;</button></div><div id="preview-modal-body"></div></div></div>
+    <div id="mapper-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-sm text-slate-900">🧩 Pemetaan Kolom Dinamis (Smart Excel/CSV Mapper)</h3><button onclick="document.getElementById('mapper-modal').classList.replace('flex','hidden')" class="text-xl font-bold">&times;</button></div>
+      <p id="mapper-preview-info" class="text-slate-600 bg-teal-50 p-2.5 rounded-lg border border-teal-200"></p>
+      <div class="space-y-2.5">
+        <div><label class="font-bold block mb-1">Kolom Unit Kerja (Puskesmas / Bidang) *</label><select id="map-abk-unit" class="w-full border rounded-lg p-2 bg-white"></select></div>
+        <div><label class="font-bold block mb-1">Kolom Nama Jabatan *</label><select id="map-abk-jabatan" class="w-full border rounded-lg p-2 bg-white"></select></div>
+        <div><label class="font-bold block mb-1">Kolom Standar Kebutuhan ABK (K)</label><select id="map-abk-kebutuhan" class="w-full border rounded-lg p-2 bg-white"></select></div>
+        <div><label class="font-bold block mb-1">Kolom Kuota Rekomendasi Kemenkes</label><select id="map-abk-rekom" class="w-full border rounded-lg p-2 bg-white"></select></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('mapper-modal').classList.replace('flex','hidden')" class="px-4 py-2 border rounded-lg font-bold">Batal</button>
+        <button onclick="PANDAWA_APP.confirmDynamicABKImport()" class="px-5 py-2 bg-teal-700 text-white font-bold rounded-lg cursor-pointer">Proses & Masukkan Data</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://sheetjs.comxlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <div id="login-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="PANDAWA_AUTH.closeLoginModal()" class="absolute top-3 right-4 text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      <div class="text-center mb-4">
+        <img src="assets/logo-pandawa.png" onerror="this.style.display='none'" class="h-12 mx-auto mb-2" />
+        <h3 class="font-extrabold text-lg text-slate-900">Gerbang Keamanan PANDAWA</h3>
+        <p class="text-xs text-slate-500">Dinas Kesehatan, Pengendalian Penduduk dan KB Kab. Kupang</p>
+      </div>
+      <form id="login-form" onsubmit="PANDAWA_AUTH.handleLogin(event)" class="space-y-3 text-xs">
+        <div><label class="font-bold block mb-1">Username</label><input type="text" id="auth-user" required placeholder="Masukkan username" class="w-full border rounded-xl px-3.5 py-2.5" /></div>
+        <div><label class="font-bold block mb-1">Kata Sandi</label><input type="password" id="auth-pass" required placeholder="Masukkan kata sandi" class="w-full border rounded-xl px-3.5 py-2.5" /></div>
+        <div>
+          <label class="font-bold block mb-1">Verifikasi Keamanan (Ketik Kode di Bawah)</label>
+          <div class="flex items-center gap-2">
+            <canvas id="captcha-canvas" width="145" height="42" class="border rounded-xl bg-teal-50"></canvas>
+            <button type="button" onclick="PANDAWA_AUTH.generateCaptcha()" class="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold cursor-pointer" title="Ganti Kode">🔄</button>
+            <input type="text" id="auth-captcha" required maxlength="5" placeholder="5 Huruf/Angka" class="flex-1 border rounded-xl px-3 py-2.5 uppercase font-mono font-bold tracking-widest" />
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between text-[11px] text-slate-600">
+          <span class="flex items-center gap-1.5 font-semibold text-emerald-700">🛡️ Dilindungi CAPTCHA & Cloudflare Edge</span>
+          <span class="font-mono text-[10px]">TLS 1.3</span>
+        </div>
+        <div id="auth-err" class="hidden text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-lg font-bold"></div>
+        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl shadow cursor-pointer">Verifikasi & Masuk Sistem</button>
+      </form>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/logic.js"></script>
+  <script>
+    function enterWorkspace() {
+      document.getElementById("landing-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      if (window.PANDAWA_APP) PANDAWA_APP.init();
+    }
+    function exitWorkspace() {
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("landing-view").classList.remove("hidden");
+    }
+    function switchTab(t) {
+      ["dashboard","pegawai","keuangan","petajabatan","template"].forEach(x => {
+        document.getElementById("tab-"+x).classList.add("hidden");
+        document.getElementById("btn-"+x).classList.remove("nav-active");
+      });
+      document.getElementById("tab-"+t).classList.remove("hidden");
+      document.getElementById("btn-"+t).classList.add("nav-active");
+    }
+  </script>
+<datalist id="list-jabatan"></datalist><datalist id="list-golongan"></datalist><datalist id="list-unit-asal"></datalist>
+</body>
+</html>
