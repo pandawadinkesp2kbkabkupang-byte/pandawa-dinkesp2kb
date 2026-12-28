@@ -155,7 +155,7 @@
               <form onsubmit="PANDAWA_AUTH.createNewUser(event)" class="space-y-3 text-xs">
                 <div><label class="font-bold block mb-1">Nama Lengkap & Jabatan *</label><input type="text" id="usr-nama" required placeholder="Contoh: Bendahara Gaji / Admin PKM" class="w-full border rounded-lg p-2" /></div>
                 <div><label class="font-bold block mb-1">Username Login *</label><input type="text" id="usr-username" required placeholder="Contoh: keuangan.dinkes" class="w-full border rounded-lg p-2" /></div>
-                <div><label class="font-bold block mb-1">Kata Sandi Awal *</label><input type="text" id="usr-password" required placeholder="Minimal 6 karakter" class="w-full border rounded-lg p-2" /></div>
+                <div><label class="font-bold block mb-1">Kata Sandi Awal *</label><div class="relative"><input type="password" id="usr-password" required placeholder="Minimal 6 karakter" class="w-full border rounded-lg p-2 pr-9" /><button type="button" onclick="togglePwd('usr-password', this)" class="absolute right-2.5 top-1.5 text-slate-500 cursor-pointer">👁️</button></div></div>
                 <div><label class="font-bold block mb-1">Hak Akses (Role) *</label>
                   <select id="usr-role" class="w-full border rounded-lg p-2 bg-white">
                     <option value="ADMIN_UP">ADMIN_UP (Input Pegawai, SK, KGB & SPPT)</option>
@@ -170,7 +170,7 @@
               <form onsubmit="PANDAWA_AUTH.changeOwnPassword(event)" class="pt-4 border-t space-y-2.5 text-xs">
                 <h4 class="font-bold text-sm">🔑 Ubah Kata Sandi Super Admin</h4>
                 <input type="password" id="pwd-old" required placeholder="Kata Sandi Lama" class="w-full border rounded-lg p-2" />
-                <input type="password" id="pwd-new" required placeholder="Kata Sandi Baru" class="w-full border rounded-lg p-2" />
+                <div class="relative"><input type="password" id="pwd-new" required placeholder="Kata Sandi Baru" class="w-full border rounded-lg p-2 pr-9" /><button type="button" onclick="togglePwd('pwd-new', this)" class="absolute right-2.5 top-1.5 text-slate-500 cursor-pointer">👁️</button></div>
                 <button type="submit" class="w-full bg-slate-800 text-white font-bold py-2 rounded-lg cursor-pointer">Simpan Sandi Baru</button>
               </form>
             </div>
@@ -248,7 +248,7 @@
       </div>
       <form id="login-form" onsubmit="PANDAWA_AUTH.handleLogin(event)" class="space-y-3 text-xs">
         <div><label class="font-bold block mb-1">Username</label><input type="text" id="auth-user" required placeholder="Masukkan username" class="w-full border rounded-xl px-3.5 py-2.5" /></div>
-        <div><label class="font-bold block mb-1">Kata Sandi</label><input type="password" id="auth-pass" required placeholder="Masukkan kata sandi" class="w-full border rounded-xl px-3.5 py-2.5" /></div>
+        <div><label class="font-bold block mb-1">Kata Sandi</label><div class="relative"><input type="password" id="auth-pass" required placeholder="Masukkan kata sandi" class="w-full border rounded-xl px-3.5 py-2.5 pr-10" /><button type="button" onclick="togglePwd('auth-pass', this)" class="absolute right-3 top-2.5 text-slate-500 hover:text-teal-700 cursor-pointer">👁️</button></div></div>
         <div>
           <label class="font-bold block mb-1">Verifikasi Keamanan (Ketik Kode di Bawah)</label>
           <div class="flex items-center gap-2">
@@ -271,6 +271,11 @@
   <script src="js/export.js"></script>
   <script src="js/logic.js"></script>
   <script>
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.type === "password") { inp.type = "text"; btn.innerText = "🙈"; }
+      else { inp.type = "password"; btn.innerText = "👁️"; }
+    }
     function enterWorkspace() {
       document.getElementById("landing-view").classList.add("hidden");
       document.getElementById("app-view").classList.remove("hidden");
