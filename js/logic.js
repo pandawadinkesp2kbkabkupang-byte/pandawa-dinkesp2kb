@@ -1595,3 +1595,317 @@ PANDAWA_APP.renderPetaJabatan = function() {
   });
   return res;
 };
+
+// Pastikan setiap baris Peta Jabatan mencetak 9 sel (No, Unit, Jabatan, KL, Eksisting, ABK, Selisih, Tindak Lanjut, Aksi)
+const _origRender9Cols = PANDAWA_APP.renderPetaJabatan.bind(PANDAWA_APP);
+PANDAWA_APP.renderPetaJabatan = function() {
+  const res = _origRender9Cols();
+  const tb = document.getElementById("abk-table-body");
+  if (!tb) return res;
+  const start = ((this.abkState?.page || 1) - 1) * (this.abkState?.pageSize || 25);
+  Array.from(tb.querySelectorAll("tr")).forEach((tr, idx) => {
+    const tds = tr.querySelectorAll("td");
+    if (tds.length === 8) {
+      const noTd = document.createElement("td");
+      noTd.className = "px-3 py-2 text-center font-bold text-slate-600";
+      noTd.innerText = start + idx + 1;
+      tr.insertBefore(noTd, tds[0]);
+    } else if (tds.length === 1) {
+      tds[0].setAttribute("colspan", "9");
+    }
+  });
+  return res;
+};
+
+// Paksa Paginasi Peta Jabatan & Renbut Tepat 25 Baris per Halaman (Anti-Overload Baris)
+PANDAWA_APP.abkState = PANDAWA_APP.abkState || { page: 1, pageSize: 25, sortKey: "", sortAsc: true };
+PANDAWA_APP.changeAbkPageSize = function(sz) { this.abkState.pageSize = parseInt(sz, 10) || 25; this.abkState.page = 1; this.renderPetaJabatan(); };
+PANDAWA_APP.stepAbkPage = function(dir) { this.abkState.page = Math.max(1, (this.abkState.page || 1) + dir); this.renderPetaJabatan(); };
+
+PANDAWA_APP.renderPetaJabatan = function() {
+  const tb = document.getElementById("abk-table-body");
+  if (!tb) return 0;
+
+  const selSz = document.getElementById("abk-page-size")?.value;
+  if (selSz) this.abkState.pageSize = parseInt(selSz, 10) || 25;
+
+  const fKlaster = document.getElementById("abk-filter-klaster")?.value || "ALL";
+  const fUnit = document.getElementById("abk-filter-unit")?.value || "ALL";
+  const fStatus = document.getElementById("abk-filter-status")?.value || "ALL";
+  const fSearch = (document.getElementById("abk-search-jabatan")?.value || "").toLowerCase();
+
+  let kurang = 0, sEks = 0, sAbk = 0, sRek = 0, sUsul = 0;
+  let filteredRows = [];
+
+  this.state.standarABK.forEach(i => {
+    const isDinkes = this.isDinkesUnit({ unitPenempatan: i.unit });
+    if (fKlaster === "DINKES" && !isDinkes) return;
+    if (fKlaster === "NONDINKES" && isDinkes) return;
+
+    const jNorm = this.normalizeJabatanName ? this.normalizeJabatanName(i.jabatan) : (i.jabatan || "").toLowerCase();
+    const aktifList = this.state.pegawai.filter(p => p.unitPenempatan === i.unit && (this.normalizeJabatanName ? this.normalizeJabatanName(p.jabatan) : (p.jabatan || "").toLowerCase()) === jNorm && !this.isTubelAktif(p, this.state.cutoffDate));
+    const eks = aktifList.length;
+    const pen = aktifList.filter(p => p.statusPegawai === "PNS" && p.tglLahir && this.diffDays(this.hitungTglBUP(p.tglLahir, p.bupUsia || 58), this.state.cutoffDate) <= 365).length;
+    const sel = eks - i.kebutuhanABK;
+    if (sel < 0) kurang += sel;
+
+    if ((fUnit !== "ALL" && i.unit !== fUnit) || (fSearch && !i.jabatan.toLowerCase().includes(fSearch) && !i.unit.toLowerCase().includes(fSearch))) return;
+    if ((fStatus === "KURANG" && sel >= 0) || (fStatus === "LEBIH" && sel <= 0) || (fStatus === "IDEAL" && sel !== 0) || (fStatus === "PENSIUN" && pen === 0)) return;
+
+    const usul = sel < 0 ? Math.max(0, Math.abs(sel) - (i.rekomKemenkes || 0)) : 0;
+    sEks += eks; sAbk += i.kebutuhanABK; sRek += (i.rekomKemenkes || 0); sUsul += usul;
+    filteredRows.push({ item: i, eks, pen, sel, usul, kl: i.kl || (this.getKelasJabatan ? this.getKelasJabatan(i.unit, i.jabatan) : 7) });
+  });
+
+  if (this.abkState.sortKey) {
+    const k = this.abkState.sortKey, dir = this.abkState.sortAsc ? 1 : -1;
+    filteredRows.sort((a, b) => {
+      const va = k === "unit" ? a.item.unit : k === "jabatan" ? a.item.jabatan : k === "kl" ? a.kl : k === "eks" ? a.eks : k === "abk" ? a.item.kebutuhanABK : a.sel;
+      const vb = k === "unit" ? b.item.unit : k === "jabatan" ? b.item.jabatan : k === "kl" ? b.kl : k === "eks" ? b.eks : k === "abk" ? b.item.kebutuhanABK : b.sel;
+      return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb), "id")) * dir;
+    });
+  }
+
+  const totalRows = filteredRows.length;
+  const pageSize = this.abkState.pageSize || 25;
+  const maxPage = Math.max(1, Math.ceil(totalRows / pageSize));
+  if (this.abkState.page > maxPage) this.abkState.page = maxPage;
+  const start = (this.abkState.page - 1) * pageSize;
+  const paged = filteredRows.slice(start, start + pageSize);
+
+  if (document.getElementById("abk-page-info")) {
+    document.getElementById("abk-page-info").innerText = totalRows > 0
+      ? `Menampilkan ${start + 1}–${Math.min(start + paged.length, totalRows)} dari ${totalRows} formasi (Hal ${this.abkState.page}/${maxPage})`
+      : "0 formasi jabatan";
+  }
+
+  tb.innerHTML = paged.map(({ item: i, eks, pen, sel, usul, kl }, idx) => {
+    const badge = sel < 0 ? `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded-full font-bold">${sel} (Kurang)</span>` : sel > 0 ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">+${sel} (Lebih)</span>` : `<span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold">0 (Ideal)</span>`;
+    const penTag = pen > 0 ? `<span class="ml-1.5 bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full text-[10px] font-bold">⚠ ${pen} Pensiun</span>` : "";
+    const tl = sel < 0 ? `Rekom: <b class="cursor-pointer underline text-blue-700" ondblclick="PANDAWA_APP.inlineEditABK('${i.id}','rekomKemenkes')">${i.rekomKemenkes || 0}</b> | Usul Baru: <b class="text-red-700">${usul}</b>` : sel > 0 ? "Kandidat SPPT Keluar" : "Terpenuhi";
+
+    return `<tr class="hover:bg-teal-50/40">
+      <td class="px-3 py-2 text-center font-bold text-slate-600">${start + idx + 1}</td>
+      <td class="px-4 py-2 font-semibold">${i.unit}</td>
+      <td class="px-4 py-2">${i.jabatan}${penTag}</td>
+      <td class="px-3 py-2 text-center font-bold text-slate-600">${kl}</td>
+      <td class="px-4 py-2 text-center"><button onclick="PANDAWA_APP.inspectJabatanHolders('${i.unit}','${i.jabatan}')" class="font-extrabold text-teal-800 underline cursor-pointer">${eks}</button></td>
+      <td class="px-4 py-2 text-center font-bold cursor-pointer hover:bg-amber-50" ondblclick="PANDAWA_APP.inlineEditABK('${i.id}','kebutuhanABK')">${i.kebutuhanABK}</td>
+      <td class="px-4 py-2 text-center">${badge}</td>
+      <td class="px-4 py-2">${tl}</td>
+      <td class="px-4 py-2 space-x-1"><button onclick="PANDAWA_APP.editABKItem('${i.id}')" class="text-teal-700 font-bold cursor-pointer">Edit</button><button onclick="PANDAWA_APP.deleteABKItem('${i.id}')" class="text-red-600 font-bold cursor-pointer">Hapus</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="9" class="p-4 text-center text-slate-500">Tidak ada data Peta Jabatan.</td></tr>`;
+
+  if (document.getElementById("sum-abk-eks")) document.getElementById("sum-abk-eks").innerText = sEks;
+  if (document.getElementById("sum-abk-std")) document.getElementById("sum-abk-std").innerText = sAbk;
+  if (document.getElementById("sum-abk-rekom")) document.getElementById("sum-abk-rekom").innerText = sRek;
+  if (document.getElementById("sum-abk-usul")) document.getElementById("sum-abk-usul").innerText = sUsul;
+  return kurang;
+};
+
+// Normalisasi Pintar Impor Excel Khusus Peta Jabatan & Renbut (Tahan Segala Bentuk Nama Unit, Kolom & Angka)
+PANDAWA_APP.normalizeAbkUnit = function(raw) {
+  if (!raw) return "2. Sekretariat (Umum dan Kepegawaian)";
+  const s = String(raw).trim();
+  const low = s.toLowerCase();
+
+  // 1. Cek kecocokan klaster Dinas Kesehatan (1-9) & Labkesda (10)
+  if (low.includes("kadis") || low.includes("kadinkes")) return "1. JF di bawah Kadinkesp2KB";
+  if (low.includes("umum") || low.includes("kepegawaian")) return "2. Sekretariat (Umum dan Kepegawaian)";
+  if (low.includes("keuangan")) return "3. Sekretariat (Keuangan)";
+  if (low.includes("perencanaan") || low.includes("program")) return "4. Sekretariat (Perencanaan, Evaluasi dan Pelaporan)";
+  if (low.includes("kesmas") || low.includes("kesehatan masyarakat")) return "5. Bidang Kesehatan Masyarakat";
+  if (low.includes("p2p") || low.includes("pengendalian penyakit")) return "6. Bidang Pencegahan dan Pengendalian Penyakit (P2P)";
+  if (low.includes("yankes") || low.includes("pelayanan kesehatan")) return "7. Bidang Pelayanan Kesehatan (Yankes)";
+  if (low.includes("sdk") || low.includes("sumber daya") || low.includes("pengendalian penduduk")) return "8. Bidang Sumber Daya Kesehatan (SDK)";
+  if (low.includes("kb") || low.includes("keluarga berencana")) return "9. Bidang KB, Ketahanan dan Kesejahteraan";
+  if (low.includes("labkes") || low.includes("laboratorium")) return "10. UPTD Labkesda Kabupaten Kupang";
+
+  // 2. Cek kecocokan 26 Puskesmas
+  return this.normalizeUnitName(s);
+};
+
+const _origOpenMapperAbk = PANDAWA_APP.openUniversalMapper.bind(PANDAWA_APP);
+PANDAWA_APP.openUniversalMapper = function(ev, mode) {
+  _origOpenMapperAbk(ev, mode);
+  if (mode === "ABK") {
+    setTimeout(() => {
+      const headers = this.dynamicImportState?.headers || [];
+      const pick = kw => `<option value="-1">-- Abaikan --</option>` + headers.map((h, idx) => `<option value="${idx}" ${idx === headers.findIndex(x => kw.some(k => x.toLowerCase().includes(k))) ? "selected" : ""}>Kolom ${idx+1}: ${h}</option>`).join("");
+      const fb = document.getElementById("universal-mapper-fields");
+      if (fb) {
+        fb.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div><label class="font-bold">1. Unit Kerja / Puskesmas / Bidang *</label><select id="m-f1" class="w-full border p-2 rounded">${pick(["unit","puskesmas","bidang","tempat","lokasi"])}</select></div>
+          <div><label class="font-bold">2. Nama Jabatan *</label><select id="m-f2" class="w-full border p-2 rounded">${pick(["jabatan","formasi","nama jabatan"])}</select></div>
+          <div><label class="font-bold">3. Standar Kebutuhan ABK (K) *</label><select id="m-f3" class="w-full border p-2 rounded">${pick(["abk","kebutuhan","k","standar"])}</select></div>
+          <div><label class="font-bold">4. Rekomendasi Kemenkes</label><select id="m-f4" class="w-full border p-2 rounded">${pick(["rekom","kemenkes","kuota"])}</select></div>
+          <div><label class="font-bold">5. Kelas Jabatan (KL - Opsional)</label><select id="m-f5" class="w-full border p-2 rounded">${pick(["kl","kelas"])}</select></div>
+        </div>`;
+      }
+    }, 60);
+  }
+};
+
+const _origConfirmAbkNorm = PANDAWA_APP.confirmUniversalImport.bind(PANDAWA_APP);
+PANDAWA_APP.confirmUniversalImport = function() {
+  if (this.dynamicMode !== "ABK") return _origConfirmAbkNorm();
+  const rows = this.dynamicImportState?.rows || [];
+  const i1 = +(document.getElementById("m-f1")?.value ?? -1);
+  const i2 = +(document.getElementById("m-f2")?.value ?? -1);
+  const i3 = +(document.getElementById("m-f3")?.value ?? -1);
+  const i4 = +(document.getElementById("m-f4")?.value ?? -1);
+  const i5 = +(document.getElementById("m-f5")?.value ?? -1);
+
+  if (i1 < 0 || i2 < 0) return alert("Pilih Kolom Unit Kerja dan Nama Jabatan!");
+  let added = 0, updated = 0;
+
+  rows.forEach((r, idx) => {
+    const rawUnit = r[i1] ? String(r[i1]).trim() : "";
+    const rawJab = r[i2] ? String(r[i2]).trim() : "";
+    if (!rawUnit || !rawJab || /nama\s*jabatan|unit\s*kerja|jumlah|total/i.test(rawJab)) return;
+
+    const unit = this.normalizeAbkUnit(rawUnit);
+    const jabatan = rawJab.replace(/\s+/g, " ");
+    const toNum = val => { const n = parseInt(String(val || "").replace(/[^\d]/g, ""), 10); return isNaN(n) ? 0 : n; };
+    const kebutuhanABK = i3 >= 0 ? toNum(r[i3]) : 0;
+    const rekomKemenkes = i4 >= 0 ? toNum(r[i4]) : 0;
+    const kl = (i5 >= 0 && toNum(r[i5]) > 0) ? toNum(r[i5]) : this.getKelasJabatan(unit, jabatan);
+
+    const ex = this.state.standarABK.findIndex(x => x.unit === unit && this.normalizeJabatanName(x.jabatan) === this.normalizeJabatanName(jabatan));
+    if (ex >= 0) {
+      Object.assign(this.state.standarABK[ex], { jabatan, kl, kebutuhanABK, rekomKemenkes });
+      updated++;
+    } else {
+      this.state.standarABK.unshift({ id: "abk-imp-" + Date.now() + "-" + idx, unit, jabatan, kl, kebutuhanABK, rekomKemenkes });
+      added++;
+    }
+  });
+
+  this.saveStorage();
+  document.getElementById("mapper-modal").classList.replace("flex", "hidden");
+  if (this.pushNotification) this.pushNotification("Peta Jabatan & Renbut", "Impor Excel ABK", `Baru: ${added}, Diperbarui: ${updated}`);
+  this.resetAbkFilters();
+  this.renderAll();
+  alert(`Impor Peta Jabatan & Renbut Berhasil!\n• Formasi Baru: ${added}\n• Formasi Diperbarui: ${updated}\nSeluruh data telah dinormalisasi dan tampil di lembar aplikasi.`);
+};
+
+
+// Penyempurnaan Canggih Peta Jabatan & Renbut: Hapus Massal, Fill Rate %, Eksekusi SPPT & Format Identik
+PANDAWA_APP.toggleAllAbkCheck = function(master) {
+  document.querySelectorAll(".abk-row-chk").forEach(cb => cb.checked = master.checked);
+  this.updateAbkBulkBar();
+};
+
+PANDAWA_APP.updateAbkBulkBar = function() {
+  const checked = Array.from(document.querySelectorAll(".abk-row-chk:checked"));
+  const bar = document.getElementById("abk-bulk-bar");
+  if (!bar) return;
+  bar.classList.toggle("hidden", checked.length === 0);
+  if (document.getElementById("abk-bulk-count")) document.getElementById("abk-bulk-count").innerText = checked.length;
+};
+
+PANDAWA_APP.bulkDeleteABK = function() {
+  const ids = Array.from(document.querySelectorAll(".abk-row-chk:checked")).map(c => c.value);
+  if (!ids.length || !confirm(`Hapus ${ids.length} baris formasi jabatan yang dipilih?`)) return;
+  this.state.standarABK = this.state.standarABK.filter(x => !ids.includes(x.id));
+  this.saveStorage();
+  this.renderAll();
+};
+
+PANDAWA_APP.downloadTemplateABK = function() {
+  window.EXPORT_MODULE.exportMultiSheetXLSX([{
+    sheetName: "Format Peta Jabatan",
+    title: "FORMAT IMPOR PETA JABATAN & ANALISIS BEBAN KERJA (ABK)",
+    subtitle: "Isi Unit Kerja, Nama Jabatan, Kelas Jabatan (KL), Kebutuhan ABK (K), dan Kuota Rekomendasi Kemenkes",
+    headers: ["NO", "UNIT KERJA", "NAMA JABATAN", "KL", "ABK (K)", "REKOM KEMENKES"],
+    rows: [
+      [1, "UPTD Puskesmas Tarus", "Perawat Ahli Pertama", 8, 6, 1],
+      [2, "UPTD Puskesmas Naibonat", "Bidan Terampil", 6, 8, 0],
+      [3, "2. Sekretariat (Umum dan Kepegawaian)", "Penata Layanan Operasional", 7, 3, 0]
+    ]
+  }], "FORMAT_IMPOR_PETA_JABATAN_PANDAWA.xlsx");
+};
+
+PANDAWA_APP.generateRekomendasiRedistribusi = function() {
+  const b = document.getElementById("redistribusi-box");
+  if (!b) return;
+  const analisis = this.state.standarABK.map(i => {
+    const jNorm = this.normalizeJabatanName ? this.normalizeJabatanName(i.jabatan) : (i.jabatan || "").toLowerCase();
+    const eks = this.state.pegawai.filter(p => p.unitPenempatan === i.unit && (this.normalizeJabatanName ? this.normalizeJabatanName(p.jabatan) : (p.jabatan || "").toLowerCase()) === jNorm && !this.isTubelAktif(p, this.state.cutoffDate)).length;
+    return { ...i, jNorm, eks, sel: eks - i.kebutuhanABK };
+  });
+  const lebihList = analisis.filter(x => x.sel > 0);
+  const kurangList = analisis.filter(x => x.sel < 0);
+
+  b.innerHTML = kurangList.map(k => {
+    const donor = lebihList.find(l => l.jNorm === k.jNorm);
+    const usulBaru = Math.max(0, Math.abs(k.sel) - (k.rekomKemenkes || 0));
+    if (donor) {
+      return `<div class="p-2 bg-blue-50 border border-blue-200 rounded-lg flex flex-wrap justify-between items-center gap-2"><span>🔄 <b>Opsi Redistribusi SPPT:</b> ${k.jabatan} di <b>${k.unit}</b> kurang ${Math.abs(k.sel)} (Tersedia surplus +${donor.sel} di <b>${donor.unit}</b>).</span><button onclick="PANDAWA_APP.inspectJabatanHolders('${donor.unit}','${donor.jabatan}')" class="bg-blue-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer">Lihat Kandidat SPPT</button></div>`;
+    }
+    return `<div class="p-2 bg-amber-50 border border-amber-200 rounded-lg">📋 <b>Usulan Formasi Baru:</b> ${k.jabatan} di <b>${k.unit}</b> kurang ${Math.abs(k.sel)} (Rekom Kemenkes: ${k.rekomKemenkes || 0} · Usul CASN Baru: <b class="text-red-700">${usulBaru}</b>).</div>`;
+  }).join("") || `<div class="p-2 bg-teal-50 text-teal-800 font-bold rounded-lg">✅ Seluruh formasi jabatan dalam kondisi seimbang.</div>`;
+};
+
+const _origRenderAbkChk = PANDAWA_APP.renderPetaJabatan.bind(PANDAWA_APP);
+PANDAWA_APP.renderPetaJabatan = function() {
+  const res = _origRenderAbkChk();
+  const sEks = +(document.getElementById("sum-abk-eks")?.innerText || 0);
+  const sStd = +(document.getElementById("sum-abk-std")?.innerText || 0);
+  if (document.getElementById("sum-abk-pct")) {
+    const pct = sStd > 0 ? Math.min(100, Math.round((sEks / sStd) * 100)) : 0;
+    document.getElementById("sum-abk-pct").innerText = `Keterisian Formasi: ${pct}%`;
+  }
+
+  const tb = document.getElementById("abk-table-body");
+  if (!tb) return res;
+  const pageSize = this.abkState?.pageSize || 25;
+  const start = ((this.abkState?.page || 1) - 1) * pageSize;
+
+  Array.from(tb.querySelectorAll("tr")).forEach((tr, idx) => {
+    const tds = tr.querySelectorAll("td");
+    if (tds.length === 9) {
+      const editBtn = tr.querySelector("button[onclick*='editABKItem']");
+      const idMatch = editBtn ? editBtn.getAttribute("onclick").match(/'([^']+)'/) : null;
+      const itemId = idMatch ? idMatch[1] : "";
+      const chkTd = document.createElement("td");
+      chkTd.className = "px-3 py-2 text-center";
+      chkTd.innerHTML = `<input type="checkbox" value="${itemId}" onchange="PANDAWA_APP.updateAbkBulkBar()" class="abk-row-chk" />`;
+      tr.insertBefore(chkTd, tds[0]);
+    } else if (tds.length === 1) {
+      tds[0].setAttribute("colspan", "10");
+    }
+  });
+  if (document.getElementById("abk-check-all")) document.getElementById("abk-check-all").checked = false;
+  this.updateAbkBulkBar();
+  return res;
+};
+
+// Masukan Kritis Terakhir: Mode Edit Cepat Langsung di Sel ABK (K) & Rekom Kemenkes
+PANDAWA_APP.quickSaveAbkNum = function(id, field, val) {
+  const item = this.state.standarABK.find(x => x.id === id);
+  if (!item) return;
+  const num = Math.max(0, parseInt(val, 10) || 0);
+  if (item[field] === num) return;
+  item[field] = num;
+  this.saveStorage();
+  this.renderAll();
+};
+
+const _origRenderAbkFastEdit = PANDAWA_APP.renderPetaJabatan.bind(PANDAWA_APP);
+PANDAWA_APP.renderPetaJabatan = function() {
+  const res = _origRenderAbkFastEdit();
+  const tb = document.getElementById("abk-table-body");
+  if (!tb) return res;
+  Array.from(tb.querySelectorAll("tr")).forEach(tr => {
+    const tds = tr.querySelectorAll("td");
+    if (tds.length !== 10) return;
+    const chk = tds[0].querySelector("input");
+    const itemId = chk ? chk.value : "";
+    if (!itemId) return;
+    const abkVal = parseInt(tds[6].innerText.trim(), 10) || 0;
+    tds[6].innerHTML = `<input type="number" min="0" value="${abkVal}" onchange="PANDAWA_APP.quickSaveAbkNum('${itemId}','kebutuhanABK',this.value)" class="w-16 text-center font-bold border border-slate-300 focus:border-teal-600 rounded px-1 py-0.5 bg-amber-50/40" />`;
+  });
+  return res;
+};
