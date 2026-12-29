@@ -275,6 +275,33 @@
         </section>
 
         <section id="tab-pegawai" class="hidden space-y-4">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div onclick="PANDAWA_APP.filterPegawaiSub('ALL')" class="bg-white p-3.5 rounded-xl border border-teal-200 shadow-xs cursor-pointer hover:border-teal-500 transition">
+              <p class="text-[10px] font-extrabold text-teal-800 uppercase">Komposisi ASN & Non-ASN</p>
+              <p id="pgw-dash-asn" class="text-xs font-extrabold text-slate-900 mt-1">PNS: 0 · PPPK: 0 · Non: 0</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Klik tampilkan semua</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+              <p class="text-[10px] font-extrabold text-blue-800 uppercase">Kualifikasi Pendidikan</p>
+              <p id="pgw-dash-edu" class="text-xs font-extrabold text-slate-900 mt-1">S1/Prof: 0 · D-III: 0 · Lain: 0</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Rekap jenjang aktif</p>
+            </div>
+            <div onclick="PANDAWA_APP.filterPegawaiSub('TUBEL')" class="bg-purple-50/70 p-3.5 rounded-xl border border-purple-200 shadow-xs cursor-pointer hover:border-purple-500 transition">
+              <p class="text-[10px] font-extrabold text-purple-800 uppercase">Tugas Belajar (Tubel)</p>
+              <p id="pgw-dash-tubel" class="text-xl font-extrabold text-purple-900 mt-0.5">0</p>
+              <p class="text-[10px] text-purple-700">Klik saring Tubel</p>
+            </div>
+            <div onclick="PANDAWA_APP.filterPegawaiSub('SPPT')" class="bg-sky-50/70 p-3.5 rounded-xl border border-sky-200 shadow-xs cursor-pointer hover:border-sky-500 transition">
+              <p class="text-[10px] font-extrabold text-sky-800 uppercase">Penugasan SPPT</p>
+              <p id="pgw-dash-sppt" class="text-xl font-extrabold text-sky-900 mt-0.5">0</p>
+              <p class="text-[10px] text-sky-700">Klik saring SPPT</p>
+            </div>
+            <div onclick="PANDAWA_APP.filterPegawaiSub('INCOMPLETE')" class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 shadow-xs cursor-pointer hover:border-amber-500 transition">
+              <p class="text-[10px] font-extrabold text-amber-900 uppercase">Perlu Lengkapi Data</p>
+              <p id="pgw-dash-inc" class="text-xl font-extrabold text-amber-700 mt-0.5">0</p>
+              <p class="text-[10px] text-amber-800">NIP/Gol/Tgl Lahir kosong</p>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 text-xs">
             <button onclick="PANDAWA_APP.filterPegawaiByCluster('ALL')" class="bg-slate-800 text-white font-bold px-3 py-2 rounded-xl cursor-pointer">Semua (<span id="cnt-pgw-all">0</span>)</button>
             <button onclick="PANDAWA_APP.filterPegawaiByCluster('DINKES')" class="bg-teal-50 text-teal-900 border border-teal-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Dinas Kesehatan (<span id="cnt-pgw-dinkes">0</span>)</button>
@@ -283,12 +310,38 @@
           <div class="bg-white p-3.5 rounded-xl border flex flex-wrap justify-between gap-2 text-xs">
             <div class="flex flex-wrap gap-2"><select id="filter-unit" onchange="PANDAWA_APP.renderPegawaiTable()" class="border rounded-lg px-2.5 py-2 max-w-xs"></select><input type="text" id="search-pegawai" onkeyup="PANDAWA_APP.renderPegawaiTable()" placeholder="Cari Nama / NIP..." class="border rounded-lg px-3 py-2 w-48" /></div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="PANDAWA_APP.downloadTemplatePegawai()" title="Unduh file Excel kosong sesuai struktur resmi" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border font-bold px-3 py-2 rounded-lg cursor-pointer">📄 Unduh Format Excel</button>
               <label class="bg-blue-700 text-white font-bold px-3 py-2 rounded-lg cursor-pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="PANDAWA_APP.openUniversalMapper(event, 'PEGAWAI')" class="hidden" /></label>
               <button onclick="PANDAWA_APP.exportMenuPegawai()" class="bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg cursor-pointer">Ekspor (.XLSX)</button>
+              <button onclick="PANDAWA_APP.resetPegawaiFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-lg cursor-pointer">↺ Reset Filter</button>
+              <button onclick="PANDAWA_APP.deduplicatePegawai()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-lg cursor-pointer">🧹 Bersihkan Duplikat</button>
               <button onclick="PANDAWA_APP.openNewPegawai()" class="bg-teal-700 text-white font-bold px-3.5 py-2 rounded-lg cursor-pointer">+ Input Pegawai</button>
             </div>
           </div>
-          <div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2">Nama & NIP</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Unit</th><th class="px-4 py-2">Jabatan</th><th class="px-4 py-2">Gol</th><th class="px-4 py-2">Aksi</th></tr></thead><tbody id="pegawai-table-body" class="divide-y"></tbody></table></div>
+          <div id="pgw-bulk-bar" class="hidden bg-teal-900 text-white px-4 py-2.5 rounded-xl flex flex-wrap justify-between items-center gap-2 text-xs shadow-md">
+            <span><b id="pgw-bulk-count">0</b> pegawai dipilih</span>
+            <div class="flex gap-2">
+              <button onclick="PANDAWA_APP.bulkMutasiSPPT()" class="bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg cursor-pointer">🔄 Mutasi SPPT Massal</button>
+              <button onclick="PANDAWA_APP.bulkDeletePegawai()" class="bg-red-600 hover:bg-red-500 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">🗑️ Hapus Terpilih</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border overflow-auto max-h-[62vh] shadow-xs"><table class="w-full text-left text-xs"><thead class="bg-teal-900 text-white sticky top-0 z-10"><tr class="whitespace-nowrap"><th class="px-3 py-2.5 text-center"><input type="checkbox" id="pgw-check-all" onclick="PANDAWA_APP.toggleAllPgwCheck(this)" /></th><th class="px-3 py-2.5">No</th><th onclick="PANDAWA_APP.sortPegawaiBy('nama')" class="px-3 py-2.5 cursor-pointer hover:bg-teal-800 select-none" title="Klik untuk urutkan Nama">Nama Pegawai ⇅</th><th class="px-3 py-2.5">Tgl Lahir</th><th class="px-3 py-2.5">JK</th><th class="px-3 py-2.5">NIP</th><th class="px-3 py-2.5">Pangkat</th><th onclick="PANDAWA_APP.sortPegawaiBy('golRuang')" class="px-3 py-2.5 cursor-pointer hover:bg-teal-800 select-none" title="Klik untuk urutkan Golongan">Gol.Ruang ⇅</th><th onclick="PANDAWA_APP.sortPegawaiBy('jabatan')" class="px-3 py-2.5 cursor-pointer hover:bg-teal-800 select-none" title="Klik untuk urutkan Jabatan">Jabatan ⇅</th><th class="px-3 py-2.5">Pendidikan</th><th class="px-3 py-2.5">Jurusan</th><th class="px-3 py-2.5">TMT CPNS/PPPK</th><th class="px-3 py-2.5">Tugas Belajar</th><th class="px-3 py-2.5">SPPT</th><th onclick="PANDAWA_APP.sortPegawaiBy('tempatBertugas')" class="px-3 py-2.5 cursor-pointer hover:bg-teal-800 select-none" title="Klik untuk urutkan Unit">Tempat Bertugas ⇅</th><th class="px-3 py-2.5">Keterangan</th><th class="px-3 py-2.5">Aksi</th></tr></thead><tbody id="pegawai-table-body" class="divide-y"></tbody></table></div>
+          <div class="bg-white px-4 py-2.5 rounded-xl border flex flex-wrap justify-between items-center gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-600">Tampilkan:</span>
+              <select id="pgw-page-size" onchange="PANDAWA_APP.changePgwPageSize(this.value)" class="border rounded-lg px-2 py-1 font-bold">
+                <option value="25" selected>25 baris</option>
+                <option value="50">50 baris</option>
+                <option value="100">100 baris</option>
+                <option value="9999">Semua</option>
+              </select>
+              <span id="pgw-page-info" class="text-slate-500 font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="PANDAWA_APP.stepPgwPage(-1)" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg font-bold cursor-pointer">‹ Sebelumnya</button>
+              <button onclick="PANDAWA_APP.stepPgwPage(1)" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg font-bold cursor-pointer">Berikutnya ›</button>
+            </div>
+          </div>
         </section>
 
         <section id="tab-keuangan" class="hidden space-y-4">
@@ -324,10 +377,26 @@
             </form>
           </div>
           <div class="bg-white px-3 py-2 rounded-t-xl border border-t-4 border-t-teal-700 border-b-0 flex flex-wrap justify-between gap-2 text-xs -mb-3">
-            <div class="flex flex-wrap gap-1.5"><select id="abk-filter-unit" onchange="PANDAWA_APP.renderAll()" class="border rounded px-2 py-1 w-40"></select><input type="text" id="abk-search-jabatan" onkeyup="PANDAWA_APP.renderAll()" placeholder="Cari jabatan..." class="border rounded px-2 py-1 w-32" /><select id="abk-filter-status" onchange="PANDAWA_APP.renderAll()" class="border rounded px-2 py-1"><option value="ALL">Semua</option><option value="KURANG">Kurang</option><option value="LEBIH">Lebih</option></select></div>
-            <div class="flex gap-1.5"><button onclick="PANDAWA_APP.downloadTemplateABK()" class="bg-slate-100 border font-bold px-2 py-1 rounded cursor-pointer">Format</button><label class="bg-blue-700 text-white font-bold px-2 py-1 rounded cursor-pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="PANDAWA_APP.openUniversalMapper(event, 'ABK')" class="hidden" /></label><button onclick="PANDAWA_APP.exportKertasKerjaRenbut()" class="bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer">Ekspor (.XLSX)</button></div>
+            <div class="flex flex-wrap gap-1.5"><select id="abk-filter-klaster" onchange="PANDAWA_APP.renderAll()" class="border rounded px-2 py-1 font-bold text-teal-900"><option value="ALL">Semua Klaster</option><option value="DINKES">Dinas Kesehatan (9)</option><option value="NONDINKES">Non-Dinkes (Lab & PKM)</option></select><select id="abk-filter-unit" onchange="PANDAWA_APP.renderAll()" class="border rounded px-2 py-1 w-40"></select><input type="text" id="abk-search-jabatan" onkeyup="PANDAWA_APP.renderAll()" placeholder="Cari jabatan..." class="border rounded px-2 py-1 w-32" /><select id="abk-filter-status" onchange="PANDAWA_APP.renderAll()" class="border rounded px-2 py-1"><option value="ALL">Semua Status</option><option value="KURANG">Kurang (-)</option><option value="LEBIH">Berlebih (+)</option><option value="IDEAL">Ideal (0)</option><option value="PENSIUN">Akan Pensiun</option></select></div>
+            <div class="flex flex-wrap gap-1.5"><button onclick="PANDAWA_APP.syncJabatanFromPegawai()" class="bg-teal-800 hover:bg-teal-900 text-white font-bold px-2.5 py-1 rounded cursor-pointer" title="Tarik otomatis jabatan baru dari Master Pegawai">🔄 Sinkron Pegawai</button><button onclick="PANDAWA_APP.resetAbkFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-1 rounded cursor-pointer" title="Reset semua filter Peta Jabatan">↺ Reset</button><button onclick="PANDAWA_APP.deduplicateABK()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold px-2 py-1 rounded cursor-pointer" title="Hapus baris jabatan kembar">🧹 Duplikat</button><button onclick="PANDAWA_APP.downloadTemplateABK()" class="bg-slate-100 border font-bold px-2 py-1 rounded cursor-pointer">Format</button><label class="bg-blue-700 text-white font-bold px-2 py-1 rounded cursor-pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="PANDAWA_APP.openUniversalMapper(event, 'ABK')" class="hidden" /></label><button onclick="PANDAWA_APP.exportKertasKerjaRenbut()" class="bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer">Ekspor (.XLSX)</button><button onclick="PANDAWA_APP.printPetaJabatanResmi()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-1 rounded cursor-pointer" title="Cetak langsung dokumen resmi berkop">🖨️ Cetak</button></div>
           </div>
-          <div class="bg-white rounded-b-xl border overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-2">Unit</th><th class="px-4 py-2">Jabatan</th><th class="px-4 py-2 text-center">Eksisting</th><th class="px-4 py-2 text-center">ABK</th><th class="px-4 py-2 text-center">Selisih</th><th class="px-4 py-2">Tindak Lanjut</th><th class="px-4 py-2">Aksi</th></tr></thead><tbody id="abk-table-body" class="divide-y"></tbody></table></div>
+          <div class="bg-white rounded-b-xl border overflow-auto max-h-[60vh]"><table class="w-full text-left text-xs"><thead class="bg-teal-900 text-white sticky top-0 z-10"><tr class="whitespace-nowrap"><th onclick="PANDAWA_APP.sortAbkBy('unit')" class="px-4 py-2.5 cursor-pointer hover:bg-teal-800 select-none">Unit Kerja ⇅</th><th onclick="PANDAWA_APP.sortAbkBy('jabatan')" class="px-4 py-2.5 cursor-pointer hover:bg-teal-800 select-none">Jabatan ⇅</th><th onclick="PANDAWA_APP.sortAbkBy('kl')" class="px-3 py-2.5 text-center cursor-pointer hover:bg-teal-800 select-none">Kelas (KL) ⇅</th><th onclick="PANDAWA_APP.sortAbkBy('eks')" class="px-4 py-2.5 text-center cursor-pointer hover:bg-teal-800 select-none">Eksisting (B) ⇅</th><th onclick="PANDAWA_APP.sortAbkBy('abk')" class="px-4 py-2.5 text-center cursor-pointer hover:bg-teal-800 select-none">ABK (K) ⇅</th><th onclick="PANDAWA_APP.sortAbkBy('sel')" class="px-4 py-2.5 text-center cursor-pointer hover:bg-teal-800 select-none">Selisih (S) ⇅</th><th class="px-4 py-2.5">Tindak Lanjut</th><th class="px-4 py-2.5">Aksi</th></tr></thead><tbody id="abk-table-body" class="divide-y"></tbody></table></div>
+          <div class="bg-white px-4 py-2.5 rounded-xl border flex flex-wrap justify-between items-center gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-600">Tampilkan:</span>
+              <select id="abk-page-size" onchange="PANDAWA_APP.changeAbkPageSize(this.value)" class="border rounded-lg px-2 py-1 font-bold">
+                <option value="25" selected>25 baris</option>
+                <option value="50">50 baris</option>
+                <option value="100">100 baris</option>
+                <option value="9999">Semua</option>
+              </select>
+              <span id="abk-page-info" class="text-slate-500 font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="PANDAWA_APP.stepAbkPage(-1)" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg font-bold cursor-pointer">‹ Sebelumnya</button>
+              <button onclick="PANDAWA_APP.stepAbkPage(1)" class="bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg font-bold cursor-pointer">Berikutnya ›</button>
+            </div>
+          </div>
         </section>
 
         <section id="tab-template" class="hidden grid md:grid-cols-2 gap-4">
@@ -471,5 +540,22 @@
   <script src="js/map.js"></script>
   <!-- Safe DOM Stubs Anti-Null -->
   <div class="hidden"><div id="pub-map-inspector" class="hidden"></div><div id="pwd-new" class="hidden"></div><div id="sidebar-user-info" class="hidden"></div><div id="pwd-old" class="hidden"></div><div id="pub-chart-pills" class="hidden"></div></div>
+  <!-- Modal Profil Eksekutif Pegawai (Khusus Master Pegawai) -->
+  <div id="pgw-profile-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-teal-200">
+      <div class="bg-gradient-to-r from-teal-900 to-teal-800 text-white px-5 py-4 flex justify-between items-center">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Kartu Kendali Kepegawaian</span>
+          <h3 id="prof-modal-name" class="font-extrabold text-base mt-0.5">Profil Pegawai</h3>
+        </div>
+        <button onclick="document.getElementById('pgw-profile-modal').classList.replace('flex','hidden')" class="text-white/80 hover:text-white font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="prof-modal-body" class="p-5 text-xs space-y-3 max-h-[70vh] overflow-y-auto"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t flex justify-end gap-2 text-xs">
+        <button id="prof-btn-print" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">🖨️ Cetak Biodata</button>
+        <button id="prof-btn-edit" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-4 py-2 rounded-xl cursor-pointer">✏️ Edit Data Lengkap</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
