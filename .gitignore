@@ -1,0 +1,4 @@
+.wrangler/
+.backup_pandawa/
+.DS_Store
+node_modules/
