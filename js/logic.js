@@ -1909,3 +1909,213 @@ PANDAWA_APP.renderPetaJabatan = function() {
   });
   return res;
 };
+
+// Ekstensi Integrasi Urusan Kepegawaian: Generator Surat Resmi (SPPT/SPMT/KGB) & Proyeksi KP
+PANDAWA_APP.cetakDokumenPegawai = function(p, jenis) {
+  const nextKgb = p.tmtKgbTerakhir ? this.addYears(p.tmtKgbTerakhir, 2) : "-";
+  const bupTgl = p.tglLahir ? this.hitungTglBUP(p.tglLahir, p.bupUsia || 58) : "-";
+  const kop = `<div style="text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:bold;">PEMERINTAH KABUPATEN KUPANG</div>
+    <div style="font-size:15px;font-weight:bold;">DINAS KESEHATAN, PENGENDALIAN PENDUDUK DAN KELUARGA BERENCANA</div>
+    <div style="font-size:11px;">Jalan Timor Raya Km. 36 Oelamasi – Kabupaten Kupang, Nusa Tenggara Timur</div>
+  </div>`;
+  const ttd = `<div style="margin-top:36px;float:right;width:260px;text-align:center;font-size:12px;">
+    Oelamasi, ${this.state.cutoffDate}<br/>Kepala Dinas Kesehatan, Pengendalian Penduduk<br/>dan Keluarga Berencana Kabupaten Kupang,<br/><br/><br/><br/>
+    <b><u>____________________________________</u></b><br/>NIP. ........................................
+  </div>`;
+
+  let isi = "";
+  if (jenis === "SPPT") {
+    isi = `<h4 style="text-align:center;text-decoration:underline;margin-bottom:4px;">SURAT PERINTAH PENUGASAN SEMENTARA (SPPT)</h4>
+      <p style="text-align:center;margin-top:0;">Nomor: 800 / ....... / DINKES-P2KB / 2026</p>
+      <p>Yang bertanda tangan di bawah ini Kepala Dinas Kesehatan, Pengendalian Penduduk dan Keluarga Berencana Kabupaten Kupang, memerintahkan kepada:</p>
+      <table style="width:100%;margin:10px 0;"><tr><td style="width:160px;">Nama</td><td>: <b>${p.nama}</b></td></tr><tr><td>NIP / NI PPPK</td><td>: ${p.nip || "-"}</td></tr><tr><td>Pangkat / Gol. Ruang</td><td>: ${p.pangkat || "-"} (${p.golRuang || "-"})</td></tr><tr><td>Jabatan</td><td>: ${p.jabatan || "-"}</td></tr><tr><td>Unit Kerja Asal</td><td>: ${p.spptAsalPuskesmas || p.unitPenempatan || "-"}</td></tr></table>
+      <p>Terhitung mulai tanggal <b>${p.spptTanggal || this.state.cutoffDate}</b> ditugaskan untuk melaksanakan tugas pelayanan kesehatan pada <b>${p.tempatBertugas || p.unitPenempatan}</b> sampai dengan diterbitkannya surat keputusan lebih lanjut.</p>`;
+  } else if (jenis === "SPMT") {
+    isi = `<h4 style="text-align:center;text-decoration:underline;margin-bottom:4px;">SURAT PERNYATAAN MELAKSANAKAN TUGAS (SPMT)</h4>
+      <p style="text-align:center;margin-top:0;">Nomor: 800 / ....... / DINKES-P2KB / 2026</p>
+      <p>Dengan ini menyatakan bahwa pegawai tersebut di bawah ini:</p>
+      <table style="width:100%;margin:10px 0;"><tr><td style="width:160px;">Nama</td><td>: <b>${p.nama}</b></td></tr><tr><td>NIP / NI PPPK</td><td>: ${p.nip || "-"}</td></tr><tr><td>Jabatan</td><td>: ${p.jabatan || "-"}</td></tr><tr><td>Unit Penempatan</td><td>: <b>${p.tempatBertugas || p.unitPenempatan}</b></td></tr></table>
+      <p>Telah nyata melaksanakan tugas sejak tanggal <b>${p.tmtCpnsPppk || this.state.cutoffDate}</b> pada unit kerja tersebut di atas sesuai ketentuan yang berlaku.</p>`;
+  } else if (jenis === "KGB") {
+    isi = `<h4 style="text-align:center;text-decoration:underline;margin-bottom:4px;">NOTA PENGANTAR USULAN KENAIKAN GAJI BERKALA (KGB)</h4>
+      <p style="text-align:center;margin-top:0;">Nomor: 822.3 / ....... / DINKES-P2KB / 2026</p>
+      <p>Disampaikan kepada Sub Bagian Keuangan Dinkes P2KB Kabupaten Kupang untuk penyesuaian pembayaran gaji berkala atas nama:</p>
+      <table style="width:100%;margin:10px 0;"><tr><td style="width:160px;">Nama / NIP</td><td>: <b>${p.nama}</b> / ${p.nip || "-"}</td></tr><tr><td>Pangkat / Golongan</td><td>: ${p.pangkat || "-"} (${p.golRuang || "-"})</td></tr><tr><td>Unit Kerja</td><td>: ${p.unitPenempatan}</td></tr><tr><td>TMT KGB Terakhir</td><td>: ${p.tmtKgbTerakhir || "-"} (Jadwal Berikutnya: <b>${nextKgb}</b>)</td></tr><tr><td>Gaji Lama ➔ Gaji Baru</td><td>: ${this.formatRp(p.gajiLama)} ➔ <b>${this.formatRp(p.gajiBaru)}</b></td></tr></table>`;
+  } else {
+    isi = `<h4 style="text-align:center;text-decoration:underline;">BIODATA KEPEGAWAIAN</h4>
+      <table style="width:100%;margin:10px 0;"><tr><td style="width:170px;">Nama Lengkap</td><td>: <b>${p.nama}</b></td></tr><tr><td>NIP / NI PPPK</td><td>: ${p.nip || "-"}</td></tr><tr><td>Tempat / Tgl Lahir</td><td>: ${p.tglLahir || "-"} (${p.jenisKelamin || "-"})</td></tr><tr><td>Pangkat / Gol. Ruang</td><td>: ${p.pangkat || "-"} (${p.golRuang || "-"})</td></tr><tr><td>Jabatan</td><td>: ${p.jabatan || "-"}</td></tr><tr><td>Pendidikan / Jurusan</td><td>: ${p.pendidikan || "-"} / ${p.jurusan || "-"}</td></tr><tr><td>Unit Penempatan</td><td>: ${p.tempatBertugas || p.unitPenempatan}</td></tr><tr><td>Estimasi KGB Berikutnya</td><td>: ${nextKgb}</td></tr><tr><td>Estimasi Pensiun BUP</td><td>: ${bupTgl}</td></tr></table>`;
+  }
+
+  const w = window.open("", "_blank");
+  w.document.write(`<html><head><title>Cetak Dokumen - ${p.nama}</title></head><body style="font-family:'Times New Roman',serif;font-size:12pt;padding:36px;line-height:1.55;">${kop}${isi}${ttd}<script>window.print()<\/script></body></html>`);
+  w.document.close();
+};
+
+const _origShowDetailDoc = PANDAWA_APP.showPegawaiDetail.bind(PANDAWA_APP);
+PANDAWA_APP.showPegawaiDetail = function(id) {
+  _origShowDetailDoc(id);
+  const p = this.state.pegawai.find(x => x.id === id);
+  if (!p) return;
+  const btn = document.getElementById("prof-btn-print");
+  if (btn) {
+    btn.onclick = () => {
+      const jenis = document.getElementById("prof-surat-type")?.value || "BIODATA";
+      this.cetakDokumenPegawai(p, jenis);
+    };
+  }
+};
+
+// Mesin Unduh DUK (Daftar Urut Kepangkatan) Otomatis & Peta Keterhubungan Lintas-Menu Live
+PANDAWA_APP.exportDUKExcel = function() {
+  const golRank = g => {
+    const order = ["IV/e","IV/d","IV/c","IV/b","IV/a","III/d","III/c","III/b","III/a","II/d","II/c","II/b","II/a","I/d","I/c","I/b","I/a","4E","4D","4C","4B","4A","3D","3C","3B","3A","2D","2C","2B","2A"];
+    const clean = String(g || "").trim().replace(/\s+/g, "");
+    const idx = order.findIndex(x => x.toLowerCase() === clean.toLowerCase());
+    return idx >= 0 ? idx : 99;
+  };
+
+  const pnsList = [...this.state.pegawai]
+    .filter(p => p.statusPegawai === "PNS" || String(p.nip || "").replace(/\D/g, "").length >= 18)
+    .sort((a, b) => {
+      const rDiff = golRank(a.golRuang) - golRank(b.golRuang);
+      if (rDiff !== 0) return rDiff;
+      const tmtA = this.parseAnyDate ? (this.parseAnyDate(a.tmtCpnsPppk)?.getTime() || 9e15) : 9e15;
+      const tmtB = this.parseAnyDate ? (this.parseAnyDate(b.tmtCpnsPppk)?.getTime() || 9e15) : 9e15;
+      if (tmtA !== tmtB) return tmtA - tmtB;
+      return String(a.nama || "").localeCompare(String(b.nama || ""), "id");
+    });
+
+  const rows = pnsList.map((p, idx) => [
+    idx + 1, p.nama || "-", p.nip || "-", p.pangkat || "-", p.golRuang || "-",
+    p.jabatan || "-", p.tmtCpnsPppk || "-", p.pendidikan || "-", p.jurusan || "-",
+    p.tglLahir || "-", p.unitPenempatan || "-"
+  ]);
+
+  window.EXPORT_MODULE.exportMultiSheetXLSX([{
+    sheetName: "DUK ASN DINKES",
+    title: "DAFTAR URUT KEPANGKATAN (DUK) PEGAWAI NEGERI SIPIL",
+    subtitle: `Dinas Kesehatan, P2KB Kabupaten Kupang · Cut-Off: ${this.state.cutoffDate}`,
+    headers: ["NO URUT", "NAMA PEGAWAI", "NIP", "PANGKAT", "GOL.RUANG", "JABATAN", "TMT CPNS", "PENDIDIKAN", "JURUSAN", "TGL LAHIR", "UNIT KERJA"],
+    rows
+  }], `DUK_RESMI_DINKESP2KB_${this.state.cutoffDate}.xlsx`);
+};
+
+const _origRenderAllMap = PANDAWA_APP.renderAll.bind(PANDAWA_APP);
+PANDAWA_APP.renderAll = function() {
+  _origRenderAllMap();
+  const box = document.getElementById("pandawa-integration-map");
+  if (!box) return;
+  const totPgw = this.state.pegawai.length;
+  const totAbk = this.state.standarABK.length;
+  const totAsn = this.state.pegawai.filter(p => p.statusPegawai !== "Non-ASN").length;
+  const tubelCnt = this.state.pegawai.filter(p => this.isTubelAktif(p, this.state.cutoffDate)).length;
+
+  box.innerHTML = `
+    <div onclick="switchTab('pegawai')" class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 cursor-pointer hover:border-teal-500 transition">
+      <span class="text-[10px] font-extrabold text-teal-800 uppercase block">1. Sumber Data Utama</span>
+      <b class="text-sm text-slate-900">👥 Master Pegawai (${totPgw})</b>
+      <p class="text-[11px] text-slate-600 mt-1">Mengalir otomatis ke Peta Jabatan, Radar & Keuangan (${tubelCnt} Tubel dikecualikan dari ABK).</p>
+    </div>
+    <div onclick="switchTab('petajabatan')" class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 cursor-pointer hover:border-emerald-500 transition">
+      <span class="text-[10px] font-extrabold text-emerald-800 uppercase block">2. Analisis Formasi</span>
+      <b class="text-sm text-slate-900">🗺️ Peta Jabatan (${totAbk} Formasi)</b>
+      <p class="text-[11px] text-slate-600 mt-1">Menghitung B - K otomatis & menyalurkan Top-6 kekurangan ke Dashboard serta kandidat SPPT.</p>
+    </div>
+    <div onclick="switchTab('keuangan')" class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer hover:border-amber-500 transition">
+      <span class="text-[10px] font-extrabold text-amber-900 uppercase block">3. Sinkronisasi Gaji</span>
+      <b class="text-sm text-slate-900">💰 Sub Bag. Keuangan (${totAsn} ASN)</b>
+      <p class="text-[11px] text-slate-600 mt-1">Menyaring jatuh tempo KGB 2 tahunan & menyiapkan Nota Pengantar KGB siap cetak.</p>
+    </div>
+    <div onclick="switchTab('dashboard')" class="p-3 rounded-xl bg-sky-50/80 border border-sky-200 cursor-pointer hover:border-sky-500 transition">
+      <span class="text-[10px] font-extrabold text-sky-900 uppercase block">4. Kendali Eksekutif</span>
+      <b class="text-sm text-slate-900">📊 Dashboard & Radar</b>
+      <p class="text-[11px] text-slate-600 mt-1">Memantau peringatan KGB, STR Nakes, Kontrak PPPK, Pensiun BUP & sebaran 36 unit kerja.</p>
+    </div>`;
+};
+
+// Perbaikan Presisi Bug Menu Menumpuk: Pastikan Seluruh 8 Tab & 8 Tombol Saling Bergantian (Eksklusif 1 Tab)
+window.switchTab = function(t) {
+  const allTabs = ["dashboard", "pegawai", "layanan", "keuangan", "petajabatan", "template", "notifikasi", "pengaturan"];
+  allTabs.forEach(x => {
+    const el = document.getElementById("tab-" + x);
+    const btn = document.getElementById("btn-" + x);
+    if (el) el.classList.add("hidden");
+    if (btn) {
+      btn.classList.remove("nav-active", "bg-teal-700", "text-white");
+      btn.classList.add("text-teal-100");
+    }
+  });
+  const targetEl = document.getElementById("tab-" + t);
+  const targetBtn = document.getElementById("btn-" + t);
+  if (targetEl) targetEl.classList.remove("hidden");
+  if (targetBtn) {
+    targetBtn.classList.add("nav-active", "bg-teal-700", "text-white");
+    targetBtn.classList.remove("text-teal-100");
+  }
+  if (window.applyAdaptiveLayout) window.applyAdaptiveLayout(t);
+  if (t === "layanan" && window.PANDAWA_LAYANAN) PANDAWA_LAYANAN.render();
+  if (t === "pengaturan" && window.PANDAWA_AUTH && PANDAWA_AUTH.renderUserTable) PANDAWA_AUTH.renderUserTable();
+  if (t === "pengaturan" && window.PANDAWA_LANDING && PANDAWA_LANDING.renderAdminCMS) PANDAWA_LANDING.renderAdminCMS();
+};
+
+// Penyempurnaan Fokus Dashboard: Label Grafik Rapi, Pencarian Radar & Parse Tanggal Universal
+const _origRenderDashClean = PANDAWA_APP.renderAll.bind(PANDAWA_APP);
+PANDAWA_APP.renderAll = function() {
+  _origRenderDashClean();
+
+  // 1. Terapkan pencarian teks pada Radar Peringatan Dini
+  const qRadar = (document.getElementById("radar-search-input")?.value || "").toLowerCase().trim();
+  const rb = document.getElementById("radar-table-body");
+  if (rb && qRadar) {
+    Array.from(rb.querySelectorAll("tr")).forEach(tr => {
+      tr.style.display = tr.innerText.toLowerCase().includes(qRadar) ? "" : "none";
+    });
+  }
+
+  // 2. Rapikan label sumbu-X grafik batang ABK agar tidak terpotong
+  if (this.charts && this.charts.abk && Array.isArray(this.charts.abk.data.labels)) {
+    this.charts.abk.data.labels = this.charts.abk.data.labels.map(lbl =>
+      String(lbl)
+        .replace(/^JF\s+/i, "")
+        .replace(/Administrator Kesehatan/i, "Adm. Kes")
+        .replace(/Penata Layanan Operasional/i, "Penata Layanan")
+        .replace(/Pengolah Data dan Informasi/i, "Pengolah Data")
+        .replace(/\(\d+\.\s*/g, "(")
+    );
+    this.charts.abk.update();
+  }
+};
+
+// Fokus Perbaikan Label Status Radar Peringatan Dini: Selalu Cantumkan Jenis Peringatan (KGB / STR / KONTRAK / PENSIUN)
+const _origRenderRadarStatus = PANDAWA_APP.renderAll.bind(PANDAWA_APP);
+PANDAWA_APP.renderAll = function() {
+  _origRenderRadarStatus();
+  const rb = document.getElementById("radar-table-body");
+  const rFilter = document.getElementById("radar-filter-type")?.value || "ALL";
+  const qRadar = (document.getElementById("radar-search-input")?.value || "").toLowerCase().trim();
+  const alerts = window._lastRadarAlerts || [];
+  if (!rb || !alerts.length) return;
+
+  const filtered = alerts.filter(a =>
+    (rFilter === "ALL" || a.type === rFilter) &&
+    (!qRadar || `${a.nama} ${a.unit} ${a.type}`.toLowerCase().includes(qRadar))
+  );
+
+  rb.innerHTML = filtered.map(a => {
+    const labelJenis = a.type === "KONTRAK" ? "KONTRAK PPPK" : a.type === "PENSIUN" ? "PENSIUN BUP" : a.type;
+    const isLate = a.sisa < 0;
+    const badgeCls = isLate ? "bg-red-600 text-white" : "bg-amber-100 text-amber-900";
+    const badgeTxt = isLate
+      ? `${labelJenis} · TERLAMBAT (${Math.abs(a.sisa)} hr)`
+      : `${labelJenis} · Jatuh Tempo (${a.sisa} hr)`;
+
+    return `<tr class="hover:bg-slate-50">
+      <td class="px-4 py-2 font-bold">${a.nama}<div class="text-xs text-slate-500 font-normal">${a.sub}</div></td>
+      <td class="px-4 py-2">${a.unit}</td>
+      <td class="px-4 py-2 font-bold">${a.tgl}</td>
+      <td class="px-4 py-2"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${badgeCls}">${badgeTxt}</span></td>
+      <td class="px-4 py-2"><button onclick="PANDAWA_APP.openEditPegawai('${a.id}')" class="bg-teal-700 hover:bg-teal-800 text-white px-2.5 py-1 rounded font-bold cursor-pointer">Tindak Lanjuti</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" class="p-4 text-center text-slate-500">Tidak ada jadwal jatuh tempo.</td></tr>`;
+};
